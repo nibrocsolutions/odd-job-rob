@@ -1,0 +1,17 @@
+{% extends "site.html" %}
+{% block title %}Services · Odd Job Rob{% endblock %}
+{% block main %}
+<div class="wrap">
+  <p class="eyebrow">Services</p>
+  <h1>The work, in plain terms.</h1>
+  <p class="lede">One person, a short list. If a job needs a crew or a license Rob does not hold, he will say so before anyone is on the clock.</p>
+  {% for item in offerings %}
+  <section class="service-block" id="{{ item.slug }}">
+    <h2>{{ item.title }}</h2>
+    <p>{{ item.detail }}</p>
+    <ul class="examples">{% for example in item.examples %}<li>{{ example }}</li>{% endfor %}</ul>
+  </section>
+  {% endfor %}
+  <p><a class="button" href="/contact">Request a job</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "macros.html" import notice, status_pill %}
+{% block title %}Pay · Odd Job Rob{% endblock %}
+{% block head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block body %}
+<main class="receipt" id="content">
+  <p class="eyebrow">{{ bill.business_name }}</p>
+  <h1>{% if bill.expired %}This link has expired{% else %}Payment{% endif %}</h1>
+  {% if bill.expired %}
+  <p>Ask Rob for a new link.</p>
+  {% else %}
+  <p class="meta">{{ bill.invoice_number or bill.number }} · {{ bill.customer_name }}</p>
+  <h2>{{ bill.title }}</h2>
+  {% if bill.customer_note %}<p>{{ bill.customer_note }}</p>{% endif %}
+  {% if bill.is_sample %}<p class="notice">Sample bill. This is not a real charge.</p>{% endif %}
+  {{ notice(flash) }}
+  <ul class="lines">
+    {% for line in bill.lines %}
+    <li class="line-row"><div><strong>{{ line.description }}</strong><p class="meta">Qty {{ line.quantity }}</p></div><span>{{ format_money(line.amount_cents) }}</span></li>
+    {% endfor %}
+  </ul>
+  <p class="meta">Total {{ format_money(bill.total_cents) }} · Paid {{ format_money(bill.paid_cents) }}</p>
+  <p class="big-due">{{ format_money(bill.due_cents) }}</p>
+  {{ status_pill(bill.status) }}
+  {% if bill.due_cents <= 0 %}
+  <p class="callout">Paid. Thank you.</p>
+  {% elif stripe_mode != 'off' %}
+  <form method="post" action="/pay/{{ token }}/checkout">
+    <button class="button" type="submit">Pay {{ format_money(bill.due_cents) }}</button>
+    {% if stripe_mode == 'test' %}<p class="fine">This checkout is in Stripe test mode and will not collect real money.</p>
+    {% else %}<p class="fine">Cards, Apple Pay, and Google Pay open on Stripe’s page.</p>{% endif %}
+  </form>
+  {% else %}
+  <p class="callout">Card payment is not turned on yet. Ask Rob about cash or check.</p>
+  {% endif %}
+  {% endif %}
+  <p class="fine">Odd Job Rob is a <a href="https://nibrocsolutions.com">nibrocsolutions</a> company.</p>
+</main>
+{% endblock %}

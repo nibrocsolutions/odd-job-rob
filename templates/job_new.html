@@ -1,0 +1,35 @@
+{% extends "desk.html" %}
+{% block main %}
+<p class="eyebrow">New job</p>
+<h1>Open a job</h1>
+<form class="form-card" method="post" action="/office/jobs">
+  <label class="field"><span>Existing customer</span>
+    <select name="customer_id">
+      <option value="">New customer</option>
+      {% for customer in customers %}<option value="{{ customer.id }}" {% if selected == customer.id %}selected{% endif %}>{{ customer.name }}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="field"><span>New customer name</span><input name="customer_name" maxlength="120"></label>
+  <div class="split">
+    <label class="field"><span>Phone</span><input name="phone" maxlength="40"></label>
+    <label class="field"><span>Email</span><input name="email" maxlength="254"></label>
+  </div>
+  <label class="field"><span>Job title</span><input name="title" required maxlength="140"></label>
+  <div class="split">
+    <label class="field"><span>Kind</span>
+      <select name="category" required>{% for category in categories %}<option value="{{ category }}" {% if category == 'other' %}selected{% endif %}>{{ category_labels[category] }}</option>{% endfor %}</select>
+    </label>
+    <label class="field"><span>Priority</span>
+      <select name="priority">{% for priority in priorities %}<option value="{{ priority }}" {% if priority == 'normal' %}selected{% endif %}>{{ priority_labels[priority] }}</option>{% endfor %}</select>
+    </label>
+  </div>
+  <label class="field"><span>Status</span>
+    <select name="status">{% for status_name in statuses %}<option value="{{ status_name }}" {% if status_name == 'scheduled' %}selected{% endif %}>{{ status_labels[status_name] }}</option>{% endfor %}</select>
+  </label>
+  <label class="field"><span>Scheduled</span><input name="scheduled_start" type="datetime-local"></label>
+  <label class="field"><span>Service address</span><input name="service_address" maxlength="300"></label>
+  <label class="field"><span>Work summary, shown on the bill</span><textarea name="description" maxlength="4000"></textarea></label>
+  <label class="field"><span>Note on the bill</span><input name="customer_note" maxlength="1000"></label>
+  <button class="button" type="submit">Save job</button>
+</form>
+{% endblock %}

@@ -1,0 +1,68 @@
+{% extends "desk.html" %}
+{% block main %}
+<p class="meta"><a href="/office/jobs/{{ job.id }}">{{ job.number }}</a></p>
+<h1>Take payment</h1>
+<p class="meta">{{ job.customer_name }}</p>
+<p>{{ job.title }}</p>
+<p class="big-due">{{ format_money(job.total_cents - job.paid_cents) }}</p>
+{% set due = job.total_cents - job.paid_cents %}
+{% if due <= 0 %}<p class="callout">Nothing is due on this job.</p>{% endif %}
+<div class="stack">
+  {% if stripe_mode != 'off' %}
+  <form method="post" action="/office/jobs/{{ job.id }}/checkout"><button class="button" type="submit">Take a card on this phone</button></form>
+  {% else %}
+  <p class="callout callout-warn">Card checkout is off until Stripe is saved on Admin. Cash, check, and a pay link still work. Apple Pay and cards run on Stripe’s page once the keys are in.</p>
+  {% endif %}
+  {% if stripe_mode == 'test' %}<p class="fine">Stripe is in test mode. Use card 4242 4242 4242 4242. It will not collect real money.</p>{% endif %}
+</div>
+<section class="section">
+  <h2>Email a pay link</h2>
+  <p class="fine">The customer opens the link and pays by card. On this phone, Open in Mail uses the Mail app.</p>
+  {% if link %}
+  <div class="stack" id="pay-tools" data-path="/pay/{{ link }}" data-email="{{ job.customer_email or '' }}" data-label="{{ job.number }} {{ job.title }}">
+    <a class="button button-secondary" id="mail-link" href="#">Open in Mail</a>
+    <button type="button" class="button button-quiet" id="copy-link">Copy link</button>
+    <p class="fine" id="pay-url"></p>
+  </div>
+  <script>
+    const box = document.getElementById("pay-tools");
+    const url = location.origin + box.dataset.path;
+    document.getElementById("pay-url").textContent = url;
+    const email = box.dataset.email;
+    const mail = document.getElementById("mail-link");
+    if (/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(email)) {
+      mail.href = "mailto:" + email + "?subject=" + encodeURIComponent("Payment for " + box.dataset.label) + "&body=" + encodeURIComponent("You can pay Odd Job Rob here:\n" + url + "\n");
+    } else {
+      mail.hidden = true;
+    }
+    document.getElementById("copy-link").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(url); document.getElementById("copy-link").textContent = "Copied"; } catch (error) {}
+    });
+  </script>
+  {% if email_ready %}
+  <form class="form-card" method="post" action="/office/jobs/{{ job.id }}">
+    <input type="hidden" name="intent" value="email">
+    <label class="field"><span>Email address</span><input name="email" type="email" required value="{{ job.customer_email or '' }}" maxlength="254"></label>
+    <button class="button button-secondary" type="submit">Send from the server</button>
+  </form>
+  {% else %}<p class="fine">Server email is off. Open in Mail does not need it.</p>{% endif %}
+  {% else %}
+  <form method="post" action="/office/jobs/{{ job.id }}">
+    <input type="hidden" name="intent" value="pay-link">
+    <button class="button button-secondary" type="submit">Create a pay link</button>
+  </form>
+  {% endif %}
+</section>
+<section class="section">
+  <h2>Cash or check</h2>
+  <form class="form-card" method="post" action="/office/jobs/{{ job.id }}">
+    <input type="hidden" name="intent" value="manual-payment">
+    <label class="field"><span>Amount</span><input name="amount" inputmode="decimal" required value="{{ cents_to_input(due if due > 0 else 0) }}"></label>
+    <label class="field"><span>Method</span>
+      <select name="method"><option value="cash">Cash</option><option value="check">Check</option><option value="other">Other</option></select>
+    </label>
+    <label class="field"><span>Note</span><input name="note" maxlength="200"></label>
+    <button class="button" type="submit">Record payment</button>
+  </form>
+</section>
+{% endblock %}

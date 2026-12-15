@@ -1,0 +1,33 @@
+{% extends "site.html" %}
+{% block main %}
+<div class="wrap">
+  <section class="hero">
+    <p class="eyebrow"><a href="https://nibrocsolutions.com">A nibrocsolutions company</a></p>
+    <h1>Small jobs, done carefully.</h1>
+    <p class="lede">Websites and small software. Light HVAC. A fixture that needs replacing, a home Wi-Fi check, pictures on the wall. Odd Job Rob takes the work that is real, limited, and worth doing well.</p>
+    <div class="hero-actions">
+      <a class="button" href="/contact">Request a job</a>
+      <a class="button button-secondary" href="/services">See the work</a>
+    </div>
+  </section>
+  <section class="section" aria-labelledby="work">
+    <h2 id="work">What the shop takes on</h2>
+    <div class="grid-services">
+      {% for item in offerings %}
+      <article class="card">
+        <h3><a href="/services#{{ item.slug }}">{{ item.title }}</a></h3>
+        <p>{{ item.summary }}</p>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+  <section class="section" aria-labelledby="how">
+    <h2 id="how">How a job goes</h2>
+    <div class="steps">
+      <article><p class="step-no">01</p><h3>You describe it</h3><p>A sentence or two is enough. Rob will say if it fits.</p></article>
+      <article><p class="step-no">02</p><h3>The work stays scoped</h3><p>Time and materials are written on the job, so the bill matches what was done.</p></article>
+      <article><p class="step-no">03</p><h3>You pay when it is done</h3><p>Card on his phone, a link by email, cash, or check.</p></article>
+    </div>
+  </section>
+</div>
+{% endblock %}

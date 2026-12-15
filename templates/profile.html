@@ -1,0 +1,33 @@
+{% extends "desk.html" %}
+{% block desk_title %}Profile{% endblock %}
+{% block main %}
+<p class="eyebrow">Profile</p>
+<h1>Shop profile</h1>
+<p>The portrait is used on the About page and here. Phone and email show on Contact once you save them.</p>
+<img class="profile-photo" src="/portrait?v={{ shop.updated_at }}" alt="Current portrait of Rob Corbin">
+<form class="form-card" method="post" action="/office/profile/photo" enctype="multipart/form-data">
+  <label class="field"><span>Replace portrait</span><input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+  <button class="button" type="submit">Upload</button>
+</form>
+<form method="post" action="/office/profile/photo">
+  <input type="hidden" name="intent" value="clear">
+  <button class="button button-quiet" type="submit">Use the original portrait</button>
+</form>
+<form class="form-card" method="post" action="/office/profile">
+  <label class="field"><span>Business name</span><input name="business_name" required maxlength="120" value="{{ shop.business_name }}"></label>
+  <div class="split">
+    <label class="field"><span>Phone</span><input name="phone" maxlength="40" value="{{ shop.phone }}"></label>
+    <label class="field"><span>Email</span><input name="email" maxlength="254" value="{{ shop.email }}"></label>
+  </div>
+  <label class="field"><span>Address</span><input name="address" maxlength="300" value="{{ shop.address }}"></label>
+  <label class="field"><span>Service area, shown on Contact</span><input name="service_area" maxlength="160" value="{{ shop.service_area }}"></label>
+  <label class="field"><span>Sales tax percent, copied onto new jobs</span><input name="tax_percent" inputmode="decimal" value="{{ '%.2f'|format(shop.tax_rate_bps / 100) }}"></label>
+  <label class="check"><input type="checkbox" name="tax_labor" {% if shop.tax_labor %}checked{% endif %}><span>Tax time on new jobs</span></label>
+  <button class="button" type="submit">Save profile</button>
+</form>
+<details class="editor">
+  <summary>Payments setup</summary>
+  <p>Cards: {% if stripe_mode == 'test' %}Stripe test mode{% elif stripe_mode == 'live' %}Stripe live{% else %}not connected{% endif %}. Server email: {{ "connected" if email_ready else "not connected" }}.</p>
+  <p>The office password, Stripe, and server email are saved on <a href="/office/admin">Admin</a>. A change there is used on the next payment. Cash, check, and the Mail app work without those accounts.</p>
+</details>
+{% endblock %}

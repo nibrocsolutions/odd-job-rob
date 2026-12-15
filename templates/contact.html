@@ -1,0 +1,37 @@
+{% extends "site.html" %}
+{% from "macros.html" import notice %}
+{% block title %}Contact · Odd Job Rob{% endblock %}
+{% block main %}
+<div class="narrow">
+  <p class="eyebrow">Contact</p>
+  <h1>Tell Rob what you need.</h1>
+  <p class="lede">A short note is enough. This goes on his job list. It is not posted on the site.</p>
+  {% if shop.service_area %}<p>Working around {{ shop.service_area }}.</p>{% endif %}
+  {% if shop.phone or shop.email %}
+  <p>
+    {% if shop.phone %}<a href="tel:{{ shop.phone }}">{{ shop.phone }}</a>{% endif %}
+    {% if shop.phone and shop.email %} · {% endif %}
+    {% if shop.email %}<a href="mailto:{{ shop.email }}">{{ shop.email }}</a>{% endif %}
+  </p>
+  {% endif %}
+  {{ notice(flash) }}
+  <form class="form-card" method="post" action="/contact">
+    <div class="hp" aria-hidden="true"><label>Company website<input name="company_website" tabindex="-1" autocomplete="off"></label></div>
+    <label class="field"><span>Name</span><input name="name" required maxlength="120" autocomplete="name"></label>
+    <div class="split">
+      <label class="field"><span>Phone</span><input name="phone" maxlength="40" autocomplete="tel" inputmode="tel"></label>
+      <label class="field"><span>Email</span><input name="email" maxlength="254" autocomplete="email" inputmode="email"></label>
+    </div>
+    <label class="field"><span>What kind of job</span>
+      <select name="category" required>
+        <option value="" disabled selected>Choose one</option>
+        {% for category in categories %}<option value="{{ category }}">{{ category_labels[category] }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="field"><span>Where</span><input name="address" maxlength="300" autocomplete="street-address"></label>
+    <label class="field"><span>What you need</span><textarea name="message" required maxlength="2000"></textarea></label>
+    <button class="button" type="submit">Send</button>
+    <p class="fine">Include a phone number or an email so Rob can reply.</p>
+  </form>
+</div>
+{% endblock %}

@@ -1,8 +1,12 @@
-node_modules
-.next
-.pglite
+.venv
+__pycache__/
+*.py[cod]
+data/
+*.sqlite
 .env
 .env.*
 !.env.example
 *.log
-tsconfig.tsbuildinfo
+node_modules
+.next
+.pglite

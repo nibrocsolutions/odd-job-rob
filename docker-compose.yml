@@ -4,8 +4,10 @@ services:
     ports:
       - "8070:8070"
     restart: unless-stopped
+    environment:
+      OJR_DATA: /data
     volumes:
-      - shop-data:/app/.pglite
+      - shop-data:/data
 
 volumes:
   shop-data:

@@ -1,0 +1,43 @@
+{% extends "desk.html" %}
+{% block desk_title %}Admin{% endblock %}
+{% macro saved_line(source, label, tail) %}
+  {% if source == 'saved' %}{{ label }} is saved in the app.{% if tail %} Ending in {{ tail }}.{% endif %}
+  {% elif source == 'environment' %}{{ label }} is coming from the server.{% if tail %} Ending in {{ tail }}.{% endif %} Saving a value here replaces it until you remove the saved one.
+  {% else %}{{ label }} is not set.{% endif %}
+{% endmacro %}
+{% block main %}
+<p class="eyebrow">Admin</p>
+<h1>Connections</h1>
+<p>The office password, Stripe, and server email are saved here. The next payment or email uses the new value. Nothing on this page needs a restart, and a key is not shown again after you save it.</p>
+<form class="stack" method="post" action="/office/admin">
+  <section class="form-card">
+    <h2>Office password</h2>
+    <p class="fine">{{ saved_line(status.password, "Password", "") }}</p>
+    <label class="field"><span>New password, at least 8 characters</span><input name="password" type="password" autocomplete="new-password" maxlength="200"></label>
+    <label class="field"><span>Type the new password again</span><input name="confirm" type="password" autocomplete="new-password" maxlength="200"></label>
+    {% if status.password == 'saved' %}<label class="check"><input type="checkbox" name="clear_password" value="yes"><span>Remove the saved password</span></label>{% endif %}
+  </section>
+  <section class="form-card">
+    <h2>Stripe</h2>
+    {% set stripe_label = "Stripe test key" if status.stripe_mode == "test" else ("Stripe live key" if status.stripe_mode == "live" else "Stripe secret key") %}
+    <p class="fine">{{ saved_line(status.stripe, stripe_label, status.stripe_tail) }}</p>
+    <label class="field"><span>Secret key, sk_ or rk_</span><input name="stripe_secret_key" type="password" autocomplete="off" maxlength="200" spellcheck="false"></label>
+    {% if status.stripe == 'saved' %}<label class="check"><input type="checkbox" name="clear_stripe" value="yes"><span>Remove the saved Stripe key</span></label>{% endif %}
+    <p class="fine">{{ saved_line(status.webhook, "Webhook signing secret", status.webhook_tail) }}</p>
+    <label class="field"><span>Webhook signing secret, whsec_</span><input name="stripe_webhook_secret" type="password" autocomplete="off" maxlength="200" spellcheck="false"></label>
+    {% if status.webhook == 'saved' %}<label class="check"><input type="checkbox" name="clear_webhook" value="yes"><span>Remove the saved webhook secret</span></label>{% endif %}
+    <p class="fine">In Stripe, add a webhook for this site’s /stripe/webhook. Listen for checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.expired, and checkout.session.async_payment_failed. Apple Pay shows on Stripe’s page when the account has it turned on.</p>
+    {% if status.stripe_mode == 'test' %}<p class="fine">Test mode does not collect real money. The test card is 4242 4242 4242 4242.</p>{% endif %}
+  </section>
+  <section class="form-card">
+    <h2>Server email</h2>
+    <p class="fine">Open in Mail on the phone does not need this. Use it only when the server should send the pay link.</p>
+    <p class="fine">{{ saved_line(status.resend, "Resend key", status.resend_tail) }}</p>
+    <label class="field"><span>Resend API key, re_</span><input name="resend_api_key" type="password" autocomplete="off" maxlength="200" spellcheck="false"></label>
+    {% if status.resend == 'saved' %}<label class="check"><input type="checkbox" name="clear_resend" value="yes"><span>Remove the saved Resend key</span></label>{% endif %}
+    <p class="fine">{{ saved_line(status.resend_from, "From address", "") }}</p>
+    <label class="field"><span>From address Resend has verified</span><input name="resend_from" type="email" autocomplete="off" maxlength="200" value="{{ status.from_address }}"></label>
+  </section>
+  <button class="button" type="submit">Save connections</button>
+</form>
+{% endblock %}
