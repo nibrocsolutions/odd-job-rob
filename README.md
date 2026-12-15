@@ -16,6 +16,14 @@ docker compose up -d --build
 
 `docker compose up -d --build` builds the image and starts the site. The site is at http://<the-pi>:8070.
 
+After a change is on the Pi’s copy of the project, change into the folder first, then pull, then rebuild:
+
+```bash
+cd odd-job-rob
+git pull
+docker compose up -d --build
+```
+
 The first time, clone the repository, then use the last two commands:
 
 ```bash
