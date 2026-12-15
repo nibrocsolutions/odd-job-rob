@@ -113,9 +113,9 @@ def form_dict(form) -> dict:
     return {key: form.get(key) for key in form.keys()}
 
 
-@app.get("/favicon.svg")
+@app.get("/favicon.ico")
 def favicon():
-    return FileResponse(ROOT / "static" / "favicon.svg")
+    return FileResponse(ROOT / "static" / "favicon.ico", media_type="image/x-icon")
 
 
 @app.get("/", response_class=HTMLResponse)
