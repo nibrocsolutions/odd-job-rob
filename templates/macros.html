@@ -1,0 +1,18 @@
+{% macro notice(code) %}
+  {% set text = notice_text(code) %}
+  {% if text %}
+    <p class="notice{% if code in bad_notices %} notice-bad{% endif %}" role="status">{{ text }}</p>
+  {% endif %}
+{% endmacro %}
+
+{% macro status_pill(status) %}
+  <span class="pill pill-{{ status }}">{{ status_labels.get(status, status) }}</span>
+{% endmacro %}
+
+{% macro category_pill(category) %}
+  <span class="pill">{{ category_labels.get(category, category) }}</span>
+{% endmacro %}
+
+{% macro sample_tag(sample) %}
+  {% if sample %}<span class="pill pill-sample">Sample</span>{% endif %}
+{% endmacro %}

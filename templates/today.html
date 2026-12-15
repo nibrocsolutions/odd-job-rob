@@ -1,0 +1,30 @@
+{% extends "desk.html" %}
+{% from "macros.html" import status_pill, category_pill, sample_tag %}
+{% block main %}
+<div class="page-head">
+  <div><p class="eyebrow">Today</p><h1>{{ format_day() }}</h1></div>
+  <a class="button" href="/office/jobs/new">New job</a>
+</div>
+<p class="{% if stripe_mode == 'off' %}callout callout-warn{% else %}callout{% endif %}">
+  {% if stripe_mode == 'test' %}Card payments are in Stripe test mode. A test card does not collect real money.
+  {% elif stripe_mode == 'live' %}Card payments are live. Apple Pay and cards open on Stripe’s page.
+  {% else %}Card payments are off until Stripe is connected. Cash, check, and pay links still work.{% endif %}
+</p>
+{% macro job_list(jobs, empty, show_due=false) %}
+  {% if not jobs %}<p class="fine">{{ empty }}</p>{% else %}
+  <ul class="list">
+    {% for job in jobs %}
+    <li><a class="item" href="/office/jobs/{{ job.id }}">
+      <div class="item-top"><strong>{{ job.title }}</strong><span class="money">{{ format_money((job.total_cents - job.paid_cents) if show_due else job.total_cents) }}</span></div>
+      <p class="meta">{{ job.customer_name }} · {{ format_when(job.scheduled_start) }}</p>
+      <p class="meta">{{ status_pill(job.status) }} {{ category_pill(job.category) }} {{ sample_tag(job.is_sample) }}</p>
+    </a></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+{% endmacro %}
+<section class="section"><h2>On the schedule</h2>{{ job_list(scheduled, "Nothing scheduled today.") }}</section>
+<section class="section"><h2>Still due</h2>{{ job_list(due, "No open balances.", true) }}</section>
+<section class="section"><h2>Open jobs</h2>{{ job_list(open_jobs, "No open jobs.") }}</section>
+<form method="post" action="/office/sample"><button class="button button-quiet" type="submit">Remove sample jobs</button></form>
+{% endblock %}

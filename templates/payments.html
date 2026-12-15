@@ -1,0 +1,15 @@
+{% extends "desk.html" %}
+{% from "macros.html" import status_pill %}
+{% block main %}
+<p class="eyebrow">Payments</p>
+<h1>Ledger</h1>
+{% if not payments %}<p>No payments yet.</p>{% endif %}
+<ul class="list">
+  {% for payment in payments %}
+  <li><a class="item" href="/office/jobs/{{ payment.job_id }}">
+    <div class="item-top"><strong>{{ payment.number }} · {{ payment.title }}</strong><span class="money">{{ format_money(payment.amount_cents) }}</span></div>
+    <p class="meta">{{ method_labels.get(payment.method, payment.method) }} · {{ status_pill(payment.status) }} · {{ format_when(payment.received_at) }}</p>
+  </a></li>
+  {% endfor %}
+</ul>
+{% endblock %}

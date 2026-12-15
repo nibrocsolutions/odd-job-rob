@@ -1,0 +1,33 @@
+{% extends "desk.html" %}
+{% from "macros.html" import status_pill, sample_tag %}
+{% block main %}
+<p class="meta"><a href="/office/customers">Customers</a></p>
+<h1>{{ customer.name }} {{ sample_tag(customer.is_sample) }}</h1>
+<p><a class="button" href="/office/jobs/new?customer={{ customer.id }}">New job</a></p>
+<ul class="list">
+  {% for job in jobs %}
+  <li><a class="item" href="/office/jobs/{{ job.id }}"><div class="item-top"><strong>{{ job.title }}</strong><span class="money">{{ format_money(job.total_cents) }}</span></div>{{ status_pill(job.status) }}</a></li>
+  {% endfor %}
+</ul>
+<form class="form-card" method="post" action="/office/customers/{{ customer.id }}">
+  <input type="hidden" name="intent" value="save">
+  <label class="field"><span>Name</span><input name="name" required maxlength="120" value="{{ customer.name }}"></label>
+  <div class="split">
+    <label class="field"><span>Phone</span><input name="phone" maxlength="40" value="{{ customer.phone }}"></label>
+    <label class="field"><span>Email</span><input name="email" maxlength="254" value="{{ customer.email }}"></label>
+  </div>
+  <label class="field"><span>Street</span><input name="address_line" maxlength="160" value="{{ customer.address_line }}"></label>
+  <div class="split">
+    <label class="field"><span>City</span><input name="city" maxlength="80" value="{{ customer.city }}"></label>
+    <label class="field"><span>State</span><input name="region" maxlength="40" value="{{ customer.region }}"></label>
+  </div>
+  <label class="field"><span>Postal code</span><input name="postal_code" maxlength="20" value="{{ customer.postal_code }}"></label>
+  <label class="field"><span>Notes</span><textarea name="notes" maxlength="2000">{{ customer.notes }}</textarea></label>
+  <button class="button" type="submit">Save</button>
+</form>
+<form method="post" action="/office/customers/{{ customer.id }}">
+  <input type="hidden" name="intent" value="delete">
+  <label class="check"><input type="checkbox" name="confirm" value="yes" required><span>Delete this customer and their jobs</span></label>
+  <button class="button button-danger" type="submit">Delete customer</button>
+</form>
+{% endblock %}

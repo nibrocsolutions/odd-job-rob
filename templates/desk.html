@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "macros.html" import notice %}
+{% block head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block title %}{% block desk_title %}Office{% endblock %} · Odd Job Rob{% endblock %}
+{% block body %}
+<div class="desk">
+  <header class="desk-bar">
+    <div class="desk-bar-inner">
+      <a href="/office/profile" class="desk-id">
+        <img class="avatar" src="/portrait?v={{ shop.updated_at }}" alt="">
+        <span><strong>Odd Job Rob</strong><span class="fine">Office</span></span>
+      </a>
+      <form method="post" action="/office/logout"><button class="button button-quiet" type="submit">Lock</button></form>
+    </div>
+    <div class="desk-bar-inner desk-nav-row">
+      <nav class="tabbar" aria-label="Office">
+        <a href="/office" {% if path == '/office' %}aria-current="page"{% endif %}>Today</a>
+        <a href="/office/jobs" {% if path.startswith('/office/jobs') %}aria-current="page"{% endif %}>Jobs</a>
+        <a href="/office/customers" {% if path.startswith('/office/customers') %}aria-current="page"{% endif %}>Customers</a>
+        <a href="/office/payments" {% if path.startswith('/office/payments') %}aria-current="page"{% endif %}>Payments</a>
+        <a href="/office/profile" {% if path.startswith('/office/profile') %}aria-current="page"{% endif %}>Profile</a>
+        <a href="/office/admin" {% if path.startswith('/office/admin') %}aria-current="page"{% endif %}>Admin</a>
+      </nav>
+    </div>
+  </header>
+  <div class="desk-main" id="content">
+    {{ notice(flash) }}
+    {% block main %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "desk.html" %}
+{% block main %}
+<p class="eyebrow">Customer</p>
+<h1>Add a person</h1>
+<form class="form-card" method="post" action="/office/customers">
+  <label class="field"><span>Name</span><input name="name" required maxlength="120"></label>
+  <div class="split">
+    <label class="field"><span>Phone</span><input name="phone" maxlength="40"></label>
+    <label class="field"><span>Email</span><input name="email" maxlength="254"></label>
+  </div>
+  <label class="field"><span>Street</span><input name="address_line" maxlength="160"></label>
+  <label class="field"><span>Notes</span><textarea name="notes" maxlength="2000"></textarea></label>
+  <button class="button" type="submit">Save</button>
+</form>
+{% endblock %}

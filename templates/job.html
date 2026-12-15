@@ -1,0 +1,114 @@
+{% extends "desk.html" %}
+{% from "macros.html" import status_pill, category_pill, sample_tag %}
+{% block main %}
+<p class="meta"><a href="/office/jobs">Jobs</a> · {{ job.number }}{% if job.invoice_number %} · {{ job.invoice_number }}{% endif %}</p>
+<div class="page-head">
+  <div>
+    <h1>{{ job.title }}</h1>
+    <p class="meta"><a href="/office/customers/{{ job.customer_id }}">{{ job.customer_name }}</a> · {{ format_when(job.scheduled_start) }}</p>
+    <p class="meta">{{ status_pill(job.status) }} {{ category_pill(job.category) }} {{ sample_tag(job.is_sample) }}</p>
+  </div>
+</div>
+<p class="due">Due <span class="money">{{ format_money(job.total_cents - job.paid_cents) }}</span></p>
+<p class="meta">Total {{ format_money(job.total_cents) }} · Paid {{ format_money(job.paid_cents) }}</p>
+<p><a class="button" href="/office/jobs/{{ job.id }}/pay">Take payment</a></p>
+{% if job.description %}<p>{{ job.description }}</p>{% endif %}
+{% if job.service_address %}<p class="meta">{{ job.service_address }}</p>{% endif %}
+{% if job.customer_note %}<p class="callout">On the bill: {{ job.customer_note }}</p>{% endif %}
+
+<h2>Lines</h2>
+{% if not lines %}<p class="fine">No time or materials yet.</p>{% endif %}
+<ul class="lines">
+  {% for line in lines %}
+  <li class="line-row">
+    <div>
+      <strong>{{ line.description }}</strong>
+      <p class="meta">{{ kind_labels.get(line.kind, line.kind) }} · {{ line.quantity }} × {{ format_money(line.unit_price_cents) }}</p>
+    </div>
+    <form method="post" action="/office/jobs/{{ job.id }}">
+      <input type="hidden" name="intent" value="delete-line">
+      <input type="hidden" name="line_id" value="{{ line.id }}">
+      <button class="button button-quiet" type="submit">Remove</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+<form class="form-card" method="post" action="/office/jobs/{{ job.id }}">
+  <input type="hidden" name="intent" value="add-line">
+  <label class="field"><span>Description</span><input name="description" required maxlength="200"></label>
+  <div class="split">
+    <label class="field"><span>Kind</span>
+      <select name="kind">{% for kind in line_kinds %}<option value="{{ kind }}">{{ kind_labels[kind] }}</option>{% endfor %}</select>
+    </label>
+    <label class="field"><span>Quantity</span><input name="quantity" required inputmode="decimal" value="1"></label>
+  </div>
+  <label class="field"><span>Unit price</span><input name="unit_price" required inputmode="decimal" placeholder="0.00"></label>
+  <button class="button button-secondary" type="submit">Add line</button>
+</form>
+
+<h2>Payments</h2>
+{% if not payments %}<p class="fine">Nothing recorded yet.</p>{% endif %}
+{% for payment in payments %}
+<div class="pay-row">
+  <div>
+    <strong>{{ method_labels.get(payment.method, payment.method) }} · {{ format_money(payment.amount_cents) }}</strong>
+    <p class="meta">{{ status_pill(payment.status) }} {{ payment.note }}</p>
+  </div>
+  {% if payment.status == 'succeeded' %}
+  <form method="post" action="/office/jobs/{{ job.id }}">
+    <input type="hidden" name="intent" value="refund">
+    <input type="hidden" name="payment_id" value="{{ payment.id }}">
+    <button class="button button-quiet" type="submit">Refund</button>
+  </form>
+  {% endif %}
+</div>
+{% endfor %}
+
+<h2>Internal notes</h2>
+<ul class="history">
+  {% for note in notes %}<li><p>{{ note.body }}</p><p class="fine">{{ format_when(note.created_at) }}</p></li>{% endfor %}
+</ul>
+<form method="post" action="/office/jobs/{{ job.id }}">
+  <input type="hidden" name="intent" value="note">
+  <label class="field"><span>Note, not shown to the customer</span><textarea name="body" maxlength="2000"></textarea></label>
+  <button class="button button-quiet" type="submit">Save note</button>
+</form>
+
+<details class="editor">
+  <summary>Edit job</summary>
+  <form class="form-card" method="post" action="/office/jobs/{{ job.id }}">
+    <input type="hidden" name="intent" value="details">
+    <label class="field"><span>Title</span><input name="title" required maxlength="140" value="{{ job.title }}"></label>
+    <div class="split">
+      <label class="field"><span>Kind</span>
+        <select name="category">{% for category in categories %}<option value="{{ category }}" {% if job.category == category %}selected{% endif %}>{{ category_labels[category] }}</option>{% endfor %}</select>
+      </label>
+      <label class="field"><span>Priority</span>
+        <select name="priority">{% for priority in priorities %}<option value="{{ priority }}" {% if job.priority == priority %}selected{% endif %}>{{ priority_labels[priority] }}</option>{% endfor %}</select>
+      </label>
+    </div>
+    <label class="field"><span>Scheduled</span><input name="scheduled_start" type="datetime-local" value="{{ utc_to_input(job.scheduled_start) }}"></label>
+    <label class="field"><span>Service address</span><input name="service_address" maxlength="300" value="{{ job.service_address }}"></label>
+    <label class="field"><span>Work summary</span><textarea name="description" maxlength="4000">{{ job.description }}</textarea></label>
+    <label class="field"><span>Note on the bill</span><input name="customer_note" maxlength="1000" value="{{ job.customer_note }}"></label>
+    <label class="field"><span>Discount</span><input name="discount" inputmode="decimal" value="{{ cents_to_input(job.discount_cents) }}"></label>
+    <label class="field"><span>Tax percent</span><input name="tax_percent" inputmode="decimal" value="{{ '%.2f'|format(job.tax_rate_bps / 100) }}"></label>
+    <label class="check"><input type="checkbox" name="tax_labor" {% if job.tax_labor %}checked{% endif %}><span>Tax time</span></label>
+    <button class="button" type="submit">Save changes</button>
+  </form>
+  <form method="post" action="/office/jobs/{{ job.id }}">
+    <input type="hidden" name="intent" value="status">
+    <label class="field"><span>Status</span>
+      <select name="status">{% for status_name in statuses %}<option value="{{ status_name }}" {% if job.status == status_name %}selected{% endif %}>{{ status_labels[status_name] }}</option>{% endfor %}</select>
+    </label>
+    <button class="button button-secondary" type="submit">Update status</button>
+  </form>
+  <form method="post" action="/office/jobs/{{ job.id }}">
+    <input type="hidden" name="intent" value="delete">
+    <label class="check"><input type="checkbox" name="confirm" value="yes" required><span>Delete this job</span></label>
+    <button class="button button-danger" type="submit">Delete job</button>
+  </form>
+</details>
+<h2>History</h2>
+<ul class="history">{% for event in events %}<li><p>{{ event.message }}</p><p class="fine">{{ format_when(event.created_at) }}</p></li>{% endfor %}</ul>
+{% endblock %}

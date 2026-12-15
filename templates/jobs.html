@@ -1,0 +1,28 @@
+{% extends "desk.html" %}
+{% from "macros.html" import status_pill, category_pill, sample_tag %}
+{% block main %}
+<div class="page-head"><div><p class="eyebrow">Jobs</p><h1>Job book</h1></div><a class="button" href="/office/jobs/new">New job</a></div>
+<form class="filters" method="get">
+  <select name="category" aria-label="Kind of job">
+    <option value="">All kinds</option>
+    {% for category_name in categories %}<option value="{{ category_name }}" {% if category == category_name %}selected{% endif %}>{{ category_labels[category_name] }}</option>{% endfor %}
+  </select>
+  <select name="status" aria-label="Status">
+    <option value="">Any status</option>
+    {% for status_name in statuses %}<option value="{{ status_name }}" {% if status == status_name %}selected{% endif %}>{{ status_labels[status_name] }}</option>{% endfor %}
+  </select>
+  <input name="q" value="{{ query }}" placeholder="Search" aria-label="Search jobs">
+  <button class="button button-quiet" type="submit">Filter</button>
+</form>
+{% if not jobs %}<p>No jobs match.</p>{% else %}
+<ul class="list">
+  {% for job in jobs %}
+  <li><a class="item" href="/office/jobs/{{ job.id }}">
+    <div class="item-top"><strong>{{ job.number }} · {{ job.title }}</strong><span class="money">{{ format_money(job.total_cents) }}</span></div>
+    <p class="meta">{{ job.customer_name }} · {{ format_when(job.scheduled_start) }}</p>
+    <p class="meta">{{ status_pill(job.status) }} {{ category_pill(job.category) }} {{ sample_tag(job.is_sample) }}</p>
+  </a></li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

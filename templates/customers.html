@@ -1,0 +1,15 @@
+{% extends "desk.html" %}
+{% from "macros.html" import sample_tag %}
+{% block main %}
+<div class="page-head"><div><p class="eyebrow">Customers</p><h1>People</h1></div><a class="button" href="/office/customers/new">Add</a></div>
+<form class="filters" method="get">
+  <input name="q" value="{{ query }}" placeholder="Search" aria-label="Search customers">
+  <button class="button button-quiet" type="submit">Search</button>
+</form>
+{% if not customers %}<p>No customers yet.</p>{% endif %}
+<ul class="list">
+  {% for customer in customers %}
+  <li><a class="item" href="/office/customers/{{ customer.id }}"><strong>{{ customer.name }}</strong> {{ sample_tag(customer.is_sample) }}<p class="meta">{{ customer.phone }} {{ customer.email }}</p></a></li>
+  {% endfor %}
+</ul>
+{% endblock %}

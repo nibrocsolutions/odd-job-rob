@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "macros.html" import notice %}
+{% block title %}Office · Odd Job Rob{% endblock %}
+{% block head %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block body %}
+<main class="login-shell" id="content">
+  <div class="login-card">
+    <p class="eyebrow"><a href="/">Odd Job Rob</a></p>
+    <h1>Office</h1>
+    <p>Jobs, customers, and payments. This is the page to open from the field.</p>
+    {{ notice(flash) }}
+    {% if configured %}
+    <form class="form-card" method="post" action="/office/login">
+      <label class="field"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="button" type="submit">Unlock</button>
+    </form>
+    {% else %}
+    <p class="callout">Set the office password to open the job book. After it is saved, this page asks for it, including from a phone in the field. Then add Stripe and email on Admin.</p>
+    <form class="form-card" method="post" action="/office/setup">
+      <label class="field"><span>Password, at least 8 characters</span><input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="200"></label>
+      <label class="field"><span>Type it again</span><input name="confirm" type="password" autocomplete="new-password" required minlength="8" maxlength="200"></label>
+      <button class="button" type="submit">Save and unlock</button>
+    </form>
+    {% endif %}
+    <p class="fine">Odd Job Rob is a <a href="https://nibrocsolutions.com">nibrocsolutions</a> company.</p>
+  </div>
+</main>
+{% endblock %}

@@ -1,14 +1,34 @@
 # Odd Job Rob
 
-Odd Job Rob is the public site and job book for Rob Corbin’s one-person shop, a [nibrocsolutions](https://nibrocsolutions.com) company. The site explains the work: software, light HVAC, fixtures, home Wi-Fi, and small household jobs. The office, built on the same idea as [Daybook](https://github.com/nibrocsolutions/daybook), keeps customers, jobs, time and materials, and payments.
+Odd Job Rob is the public site and job book for Rob Corbin’s one-person shop, a [nibrocsolutions](https://nibrocsolutions.com) company. The site explains the work: software, light HVAC, fixtures, home Wi-Fi, and small household jobs. The office keeps customers, jobs, time and materials, and payments.
 
-Card numbers go to Stripe Checkout. Apple Pay and Google Pay show on Stripe’s page when that account has them turned on. From the field, open a job, choose **Take payment**, and hand the phone over, or send a pay link with the Mail app. Cash and check are recorded on the job without Stripe.
+The pages are the same HTML and CSS as before. The app itself is Python. Card numbers go to Stripe Checkout. Apple Pay and Google Pay show on Stripe’s page when that account has them turned on. From the field, open a job, choose **Take payment**, and hand the phone over, or send a pay link with the Mail app. Cash and check are recorded on the job without Stripe.
+
+## On the Raspberry Pi
+
+The Pi does not need Python or Node installed. Docker builds the site and serves it on port 8070. From the project folder, these are the three steps:
+
+```bash
+git pull
+cd odd-job-rob
+docker compose up -d --build
+```
+
+`docker compose up -d --build` builds the image and starts the site. The site is at http://<the-pi>:8070.
+
+The first time, clone the repository, then use the last two commands:
+
+```bash
+git clone https://github.com/nibrocsolutions/odd-job-rob.git
+cd odd-job-rob
+docker compose up -d --build
+```
+
+Jobs, customers, and the values saved on Admin stay in the `shop-data` volume. Open `/office` once to set the password, then add Stripe on Admin. Put HTTPS in front of port 8070, with Caddy or nginx, so a phone in the field and Stripe can reach it.
 
 ## Office
 
-`npm run dev` opens the office as a simulated viewer so the screens can be used without a password. That is only for development. `npm start` asks for the office password.
-
-The first visit to the office sign-in page sets that password. After that, the office asks for it, including from a phone.
+The first visit to the office sign-in page sets the password. After that, the office asks for it, including from a phone.
 
 Sample customers and jobs are marked Sample and can be removed from Today.
 
@@ -20,9 +40,9 @@ The same names can still be set in the server environment. A value saved on Admi
 
 | Name | Use |
 | --- | --- |
-| `ADMIN_PASSWORD` | Password Rob uses to open the office on a public site. |
+| `ADMIN_PASSWORD` | Password Rob uses to open the office. |
 | `STRIPE_SECRET_KEY` | Stripe secret key (`sk_` or `rk_`, test or live). |
-| `STRIPE_WEBHOOK_SECRET` | Signing secret for `/api/stripe/webhook`. |
+| `STRIPE_WEBHOOK_SECRET` | Signing secret for `/stripe/webhook`. |
 | `RESEND_API_KEY` | Optional. Sends a pay link from the server. |
 | `RESEND_FROM` | Optional. A sender address Resend has verified. |
 
@@ -30,24 +50,13 @@ Webhook events: `checkout.session.completed`, `checkout.session.async_payment_su
 
 Until Stripe is saved, the office still records cash and check, and pay links explain that card checkout is off. Open in Mail works without Resend.
 
-## Docker
-
-The pages are HTML and CSS. Running them with Node or with Python looks the same. This project is the Next.js app, and Docker runs that. The Raspberry Pi does not need Node installed on the host.
-
-```bash
-docker compose up -d --build
-```
-
-The site is at http://<the-pi>:8070. Jobs, customers, and the values saved on Admin stay in the `shop-data` volume. Open `/office` once to set the password, then add Stripe on Admin. Put HTTPS in front of port 8070, with Caddy or nginx, so a phone in the field and Stripe can reach it.
-
-`npm run dev` is only for changing the site on a computer. That mode does not lock the office. It also listens on port 8070.
-
 ## Local
 
 ```bash
-npm install
-npm test
-npm run dev
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python -m unittest discover -s tests
+.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8070
 ```
 
 Open http://127.0.0.1:8070. The office is at http://127.0.0.1:8070/office.
