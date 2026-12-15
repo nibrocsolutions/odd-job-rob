@@ -1,0 +1,11 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8070:8070"
+    restart: unless-stopped
+    volumes:
+      - shop-data:/app/.pglite
+
+volumes:
+  shop-data:

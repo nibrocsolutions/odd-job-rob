@@ -30,21 +30,17 @@ Webhook events: `checkout.session.completed`, `checkout.session.async_payment_su
 
 Until Stripe is saved, the office still records cash and check, and pay links explain that card checkout is off. Open in Mail works without Resend.
 
-## Raspberry Pi
+## Docker
 
-This app is a normal Next.js site. The publish button in the chat is Grok Build hosting, a different machine from a Raspberry Pi. Skip that dialog when the Pi is the server.
-
-On the Pi, with Node 20 or newer:
+The pages are HTML and CSS. Running them with Node or with Python looks the same. This project is the Next.js app, and Docker runs that. The Raspberry Pi does not need Node installed on the host.
 
 ```bash
-npm install
-npm run build
-npm start
+docker compose up -d --build
 ```
 
-The site listens on port 3000. Put HTTPS in front of it, with Caddy or nginx, so a phone in the field and Stripe can reach it. Jobs, customers, and the values saved on Admin are stored in a `.pglite` folder next to the app and stay there across restarts. Open `/office` once to set the password, then add Stripe on Admin.
+The site is at http://<the-pi>:8070. Jobs, customers, and the values saved on Admin stay in the `shop-data` volume. Open `/office` once to set the password, then add Stripe on Admin. Put HTTPS in front of port 8070, with Caddy or nginx, so a phone in the field and Stripe can reach it.
 
-Use `npm run dev` only while changing the site. That mode does not lock the office.
+`npm run dev` is only for changing the site on a computer. That mode does not lock the office. It also listens on port 8070.
 
 ## Local
 
@@ -54,4 +50,4 @@ npm test
 npm run dev
 ```
 
-Open http://127.0.0.1:3000. The office is at http://127.0.0.1:3000/office.
+Open http://127.0.0.1:8070. The office is at http://127.0.0.1:8070/office.
