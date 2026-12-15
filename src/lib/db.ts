@@ -75,7 +75,7 @@ async function isPreview(): Promise<boolean> {
 }
 
 function localDb(): Promise<PGlite> {
-  cache.dbLocal ??= startPglite(process.env.NODE_ENV === "production").catch((error: unknown) => {
+  cache.dbLocal ??= startPglite(false).catch((error: unknown) => {
     cache.dbLocal = undefined;
     throw error;
   });

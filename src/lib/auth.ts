@@ -17,7 +17,7 @@ type Person = {
 };
 
 export type OfficeGate =
-  | { ok: true; via: "identity" | "session"; name: string; preview: boolean }
+  | { ok: true; via: "identity" | "session"; name: string; preview: boolean; simulated: boolean }
   | { ok: false };
 
 export async function passwordConfigured(): Promise<boolean> {
@@ -32,6 +32,10 @@ export function publishedApp(): boolean {
   return (process.env.CURSOR_APP_ID?.trim() ?? "") !== "";
 }
 
+function isSimulated(value: unknown): boolean {
+  return typeof value === "object" && value !== null && (value as { simulated?: unknown }).simulated === true;
+}
+
 function isPerson(value: unknown): value is Person {
   if (typeof value !== "object" || value === null) return false;
   const record = value as Record<string, unknown>;
@@ -40,13 +44,16 @@ function isPerson(value: unknown): value is Person {
 
 export async function officeOpen(request: Request): Promise<OfficeGate> {
   const identity = await getIdentity(request);
-  if (isPerson(identity)) {
+  const simulated = isSimulated(identity);
+  const devPreview = simulated && process.env.NODE_ENV !== "production";
+  if (isPerson(identity) && devPreview) {
     const name = typeof identity.name === "string" && identity.name.trim() ? identity.name.trim() : "Signed in";
     return {
       ok: true,
       via: "identity",
       name,
       preview: identity.stage === "preview",
+      simulated: true,
     };
   }
   const token = readCookie(request, COOKIE);
@@ -58,7 +65,7 @@ export async function officeOpen(request: Request): Promise<OfficeGate> {
   );
   const expires = rows[0]?.expires_at ? new Date(rows[0].expires_at) : null;
   if (!expires || Number.isNaN(expires.getTime()) || expires.getTime() <= Date.now()) return { ok: false };
-  return { ok: true, via: "session", name: "Office", preview: false };
+  return { ok: true, via: "session", name: "Office", preview: false, simulated: false };
 }
 
 export async function startSession(): Promise<string> {
@@ -91,6 +98,8 @@ export async function endSession(request: Request): Promise<void> {
 
 export function cookieSecure(request: Request): boolean {
   if (publishedApp()) return true;
+  const forwarded = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  if (forwarded === "https") return true;
   try {
     return new URL(request.url).protocol === "https:";
   } catch {

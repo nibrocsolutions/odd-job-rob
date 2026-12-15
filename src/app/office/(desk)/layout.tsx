@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { DeskNav } from "@/components/desk-nav";
-import { officeOpen, publishedApp, requestFromHeaders } from "@/lib/auth";
+import { officeOpen, requestFromHeaders } from "@/lib/auth";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -40,7 +40,7 @@ export default async function DeskLayout({ children }: { children: React.ReactNo
         </div>
       </header>
       <div className="desk-main" id="content">
-        {!publishedApp() ? (
+        {gate.simulated ? (
           <p className="notice">
             Local preview. The office is open as a simulated viewer, not a real sign-in.
           </p>

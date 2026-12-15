@@ -6,7 +6,9 @@ Card numbers go to Stripe Checkout. Apple Pay and Google Pay show on Stripe’s 
 
 ## Office
 
-On this machine the office opens as a simulated viewer so the screens can be used without a password. The published site should be public, so customers can read the pages and open pay links. The first visit to the office sign-in page sets the password. After that, the office asks for it, including from a phone. A private publish hides the whole site behind Grok Build sign-in, which customers cannot pass.
+`npm run dev` opens the office as a simulated viewer so the screens can be used without a password. That is only for development. `npm start` asks for the office password.
+
+The first visit to the office sign-in page sets that password. After that, the office asks for it, including from a phone.
 
 Sample customers and jobs are marked Sample and can be removed from Today.
 
@@ -27,6 +29,22 @@ The same names can still be set in the server environment. A value saved on Admi
 Webhook events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired`, `checkout.session.async_payment_failed`.
 
 Until Stripe is saved, the office still records cash and check, and pay links explain that card checkout is off. Open in Mail works without Resend.
+
+## Raspberry Pi
+
+This app is a normal Next.js site. The publish button in the chat is Grok Build hosting, a different machine from a Raspberry Pi. Skip that dialog when the Pi is the server.
+
+On the Pi, with Node 20 or newer:
+
+```bash
+npm install
+npm run build
+npm start
+```
+
+The site listens on port 3000. Put HTTPS in front of it, with Caddy or nginx, so a phone in the field and Stripe can reach it. Jobs, customers, and the values saved on Admin are stored in a `.pglite` folder next to the app and stay there across restarts. Open `/office` once to set the password, then add Stripe on Admin.
+
+Use `npm run dev` only while changing the site. That mode does not lock the office.
 
 ## Local
 
