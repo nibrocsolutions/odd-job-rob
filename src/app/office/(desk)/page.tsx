@@ -11,7 +11,7 @@ export default async function TodayPage({
 }) {
   const { notice } = await searchParams;
   const board = await todayBoard();
-  const stripe = stripeStatus();
+  const stripe = await stripeStatus();
   return (
     <>
       <div className="page-head">

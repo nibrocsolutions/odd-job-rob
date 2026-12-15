@@ -18,7 +18,7 @@ export default async function PayPage({
   const { notice } = await searchParams;
   const bill = await publicBill(token);
   if (!bill) notFound();
-  const stripe = stripeStatus();
+  const stripe = await stripeStatus();
   return (
     <main className="receipt" id="content">
       <p className="eyebrow">{bill.businessName}</p>

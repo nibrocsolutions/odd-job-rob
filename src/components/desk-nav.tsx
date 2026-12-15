@@ -9,6 +9,7 @@ const tabs = [
   { href: "/office/customers", label: "Customers" },
   { href: "/office/payments", label: "Payments" },
   { href: "/office/profile", label: "Profile" },
+  { href: "/office/admin", label: "Admin" },
 ];
 
 export function DeskNav() {

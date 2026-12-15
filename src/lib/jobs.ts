@@ -604,7 +604,7 @@ export async function refundPayment(jobId: string, paymentId: string): Promise<"
   const payment = rows[0];
   if (!payment || payment.status !== "succeeded") return "missing";
   if (payment.method === "stripe") {
-    const client = stripeClient();
+    const client = await stripeClient();
     if (!client || !payment.stripe_payment_intent_id) return "stripe";
     try {
       await client.refunds.create(
@@ -703,7 +703,7 @@ export async function startCardCheckout(
   origin: string,
   returnPath: string,
 ): Promise<{ url: string } | { error: string }> {
-  if (!stripeStatus().ok) return { error: "stripe-off" };
+  if (!(await stripeStatus()).ok) return { error: "stripe-off" };
   const job = await getJob(jobId);
   if (!job || job.status === "cancelled") return { error: "invalid" };
   const due = job.dueCents;
@@ -730,7 +730,7 @@ export async function startCardCheckout(
     `insert into payments (id, job_id, amount_cents, method, status) values ($1, $2, $3, 'stripe', 'pending')`,
     [paymentId, jobId, due],
   );
-  const client = stripeClient();
+  const client = await stripeClient();
   if (!client) {
     await sql("update payments set status = 'failed' where id = $1", [paymentId]);
     return { error: "stripe-off" };
@@ -779,7 +779,7 @@ export async function startCardCheckout(
 
 export async function confirmCheckoutSession(sessionId: string): Promise<"paid" | "pending" | "missing" | "mismatch" | "off"> {
   if (!/^cs_[A-Za-z0-9_]+$/.test(sessionId) || sessionId.length > 255) return "missing";
-  const client = stripeClient();
+  const client = await stripeClient();
   if (!client) return "off";
   try {
     const session = await client.checkout.sessions.retrieve(sessionId);

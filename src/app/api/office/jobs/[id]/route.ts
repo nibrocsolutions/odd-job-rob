@@ -92,7 +92,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
     const email = safeEmail(field(form, "email"));
     const origin = requestOrigin(request);
     if (!email || !origin) return redirectNotice(request, pay, "invalid");
-    if (!mailReady()) return redirectNotice(request, pay, "send-off");
+    if (!(await mailReady())) return redirectNotice(request, pay, "send-off");
     const job = await getJob(id);
     if (!job) return redirectNotice(request, pay, "invalid");
     if (job.dueCents <= 0) return redirectNotice(request, pay, "nothing-due");

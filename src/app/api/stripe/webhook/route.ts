@@ -7,7 +7,7 @@ export async function POST(request: Request) {
   const signature = request.headers.get("stripe-signature") ?? "";
   const payload = await request.text();
   if (payload.length > 1_000_000) return new Response("Too large", { status: 413 });
-  const parsed = readWebhookEvent(payload, signature);
+  const parsed = await readWebhookEvent(payload, signature);
   if (!parsed.ok) return new Response("Not accepted", { status: parsed.status });
   const object = parsed.event.data.object as {
     id?: string;

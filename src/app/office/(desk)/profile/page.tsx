@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Notice } from "@/components/bits";
 import { getShop } from "@/lib/shop";
 import { mailReady, stripeStatus } from "@/lib/stripe";
@@ -9,7 +10,8 @@ export default async function ProfilePage({
 }) {
   const { notice } = await searchParams;
   const shop = await getShop();
-  const stripe = stripeStatus();
+  const stripe = await stripeStatus();
+  const emailReady = await mailReady();
   const version = shop.updatedAt ? `?v=${encodeURIComponent(shop.updatedAt)}` : "";
   return (
     <>
@@ -72,21 +74,11 @@ export default async function ProfilePage({
         <summary>Payments setup</summary>
         <p>
           Cards: {stripe.ok ? (stripe.testMode ? "Stripe test mode" : "Stripe live") : "not connected"}. Server email:{" "}
-          {mailReady() ? "connected" : "not connected"}.
+          {emailReady ? "connected" : "not connected"}.
         </p>
         <p>
-          Cash, check, and the Mail app work without extra accounts. To take cards, add STRIPE_SECRET_KEY and
-          STRIPE_WEBHOOK_SECRET in App Secrets. Point a Stripe webhook at /api/stripe/webhook for
-          checkout.session.completed, checkout.session.async_payment_succeeded, checkout.session.expired, and
-          checkout.session.async_payment_failed.
-        </p>
-        <p>
-          Apple Pay and Google Pay show on Stripe’s checkout page when they are turned on in the Stripe account. Hand
-          the phone over, or email the pay link.
-        </p>
-        <p>
-          To send the pay link from this server, add RESEND_API_KEY and RESEND_FROM. RESEND_FROM has to be a sender
-          Resend has verified. The office password is ADMIN_PASSWORD.
+          The office password, Stripe, and server email are saved on <Link href="/office/admin">Admin</Link>. A change
+          there is used on the next payment. Cash, check, and the Mail app work without those accounts.
         </p>
       </details>
     </>

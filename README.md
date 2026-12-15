@@ -6,13 +6,15 @@ Card numbers go to Stripe Checkout. Apple Pay and Google Pay show on Stripe’s 
 
 ## Office
 
-On this machine the office opens as a simulated viewer so the screens can be used without a password. The published site should be public, so customers can read the pages and open pay links. Set `ADMIN_PASSWORD` so the office asks for a password. A private publish hides the whole site behind Grok Build sign-in, which customers cannot pass.
+On this machine the office opens as a simulated viewer so the screens can be used without a password. The published site should be public, so customers can read the pages and open pay links. The first visit to the office sign-in page sets the password. After that, the office asks for it, including from a phone. A private publish hides the whole site behind Grok Build sign-in, which customers cannot pass.
 
 Sample customers and jobs are marked Sample and can be removed from Today.
 
-## Secrets
+## Connections
 
-The app reads these from the environment. Add them under [App Secrets](https://cursor.com/dashboard/apps/security/secrets). Until they are set, the office still records cash and check, and pay links explain that card checkout is off.
+Admin, in the office, stores the office password, Stripe keys, and optional Resend email. A saved value is used on the next request, so the app does not need a restart. The page shows that a value is saved, not the value itself. The password is stored as a hash.
+
+The same names can still be set in the server environment. A value saved on Admin replaces the environment value until it is removed.
 
 | Name | Use |
 | --- | --- |
@@ -23,6 +25,8 @@ The app reads these from the environment. Add them under [App Secrets](https://c
 | `RESEND_FROM` | Optional. A sender address Resend has verified. |
 
 Webhook events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired`, `checkout.session.async_payment_failed`.
+
+Until Stripe is saved, the office still records cash and check, and pay links explain that card checkout is off. Open in Mail works without Resend.
 
 ## Local
 

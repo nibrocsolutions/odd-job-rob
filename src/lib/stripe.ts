@@ -1,18 +1,18 @@
 import Stripe from "stripe";
+import { acceptableFromAddress, acceptableResendKey, acceptableWebhookSecret, stripeKeyMode } from "./secrets";
+import { loadServiceSecret } from "./settings";
 
 export type StripeStatus = { ok: true; testMode: boolean } | { ok: false };
 
-export function stripeStatus(): StripeStatus {
-  const key = process.env.STRIPE_SECRET_KEY?.trim() ?? "";
-  const live = key.startsWith("sk_live_") || key.startsWith("rk_live_");
-  const test = key.startsWith("sk_test_") || key.startsWith("rk_test_");
-  if (!live && !test) return { ok: false };
-  return { ok: true, testMode: test };
+export async function stripeStatus(): Promise<StripeStatus> {
+  const mode = stripeKeyMode(await loadServiceSecret("STRIPE_SECRET_KEY"));
+  if (mode === "off") return { ok: false };
+  return { ok: true, testMode: mode === "test" };
 }
 
-export function stripeClient(): Stripe | null {
-  const key = process.env.STRIPE_SECRET_KEY?.trim() ?? "";
-  if (!stripeStatus().ok) return null;
+export async function stripeClient(): Promise<Stripe | null> {
+  const key = await loadServiceSecret("STRIPE_SECRET_KEY");
+  if (stripeKeyMode(key) === "off") return null;
   return new Stripe(key);
 }
 
@@ -26,13 +26,13 @@ export function stripeCheckoutUrl(value: string): string | null {
   }
 }
 
-export function readWebhookEvent(
+export async function readWebhookEvent(
   payload: string,
   signature: string,
-): { ok: true; event: Stripe.Event } | { ok: false; status: 400 | 503 } {
-  const secret = process.env.STRIPE_WEBHOOK_SECRET?.trim() ?? "";
-  const client = stripeClient();
-  if (!client || !secret.startsWith("whsec_")) return { ok: false, status: 503 };
+): Promise<{ ok: true; event: Stripe.Event } | { ok: false; status: 400 | 503 }> {
+  const secret = await loadServiceSecret("STRIPE_WEBHOOK_SECRET");
+  const client = await stripeClient();
+  if (!client || !acceptableWebhookSecret(secret)) return { ok: false, status: 503 };
   try {
     return { ok: true, event: client.webhooks.constructEvent(payload, signature, secret) };
   } catch {
@@ -40,16 +40,16 @@ export function readWebhookEvent(
   }
 }
 
-export function mailReady(): boolean {
-  const key = process.env.RESEND_API_KEY?.trim() ?? "";
-  const from = process.env.RESEND_FROM?.trim() ?? "";
-  return key.startsWith("re_") && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(from) && from.length < 200;
+export async function mailReady(): Promise<boolean> {
+  const key = await loadServiceSecret("RESEND_API_KEY");
+  const from = await loadServiceSecret("RESEND_FROM");
+  return acceptableResendKey(key) && acceptableFromAddress(from);
 }
 
 export async function sendEmail(to: string, subject: string, text: string): Promise<boolean> {
-  if (!mailReady()) return false;
-  const key = process.env.RESEND_API_KEY?.trim() ?? "";
-  const from = process.env.RESEND_FROM?.trim() ?? "";
+  const key = await loadServiceSecret("RESEND_API_KEY");
+  const from = await loadServiceSecret("RESEND_FROM");
+  if (!acceptableResendKey(key) || !acceptableFromAddress(from)) return false;
   try {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",

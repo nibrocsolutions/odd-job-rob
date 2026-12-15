@@ -13,6 +13,8 @@ export function Notice({ code }: { code?: string }) {
     code === "send-failed" ||
     code === "needed" ||
     code === "no-password" ||
+    code === "password-mismatch" ||
+    code === "password-taken" ||
     code === "photo-type" ||
     code === "photo-size";
   return (

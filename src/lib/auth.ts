@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { getIdentity } from "../../cursor/identity.js";
 import { sql } from "./db";
 import { passwordsMatch } from "./password";
+import { matchOfficePassword, officePasswordConfigured } from "./settings";
 
 export { passwordsMatch };
 
@@ -19,8 +20,12 @@ export type OfficeGate =
   | { ok: true; via: "identity" | "session"; name: string; preview: boolean }
   | { ok: false };
 
-export function passwordConfigured(): boolean {
-  return (process.env.ADMIN_PASSWORD?.trim() ?? "") !== "";
+export async function passwordConfigured(): Promise<boolean> {
+  return officePasswordConfigured();
+}
+
+export async function checkOfficePassword(password: string): Promise<"ok" | "bad" | "unset"> {
+  return matchOfficePassword(password);
 }
 
 export function publishedApp(): boolean {

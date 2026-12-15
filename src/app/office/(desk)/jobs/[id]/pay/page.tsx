@@ -17,7 +17,8 @@ export default async function TakePaymentPage({
   const { notice } = await searchParams;
   const job = await getJob(id);
   if (!job) notFound();
-  const stripe = stripeStatus();
+  const stripe = await stripeStatus();
+  const emailReady = await mailReady();
   const link = await currentPayLink(job.id);
   const action = `/api/office/jobs/${job.id}`;
   return (
@@ -42,8 +43,8 @@ export default async function TakePaymentPage({
           </form>
         ) : (
           <p className="callout callout-warn">
-            Card checkout is off until Stripe is connected. Cash, check, and a pay link still work. Apple Pay and
-            cards run on Stripe’s page once the keys are in.
+            Card checkout is off until Stripe is saved on Admin. Cash, check, and a pay link still work. Apple Pay
+            and cards run on Stripe’s page once the keys are in.
           </p>
         )}
         {stripe.ok && stripe.testMode ? (
@@ -58,7 +59,7 @@ export default async function TakePaymentPage({
         {link ? (
           <>
             <PayLinkTools path={`/pay/${link}`} email={job.customerEmail} jobLabel={`${job.number} ${job.title}`} />
-            {mailReady() ? (
+            {emailReady ? (
               <form className="form-card" method="post" action={action}>
                 <input type="hidden" name="intent" value="email" />
                 <label className="field">

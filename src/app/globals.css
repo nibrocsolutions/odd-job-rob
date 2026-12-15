@@ -293,9 +293,10 @@ details.editor summary { cursor: pointer; color: var(--purple); margin-bottom: 0
   .tabbar a {
     flex: 1;
     text-align: center;
-    padding: 0.75rem 0.1rem;
-    letter-spacing: 0.02em;
-    font-size: 0.68rem;
+    padding: 0.75rem 0.05rem;
+    letter-spacing: 0;
+    font-size: 0.62rem;
+    white-space: nowrap;
   }
   .site-header { align-items: flex-start; flex-direction: column; }
 }
