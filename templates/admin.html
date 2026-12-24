@@ -8,7 +8,7 @@
 {% block main %}
 <p class="eyebrow">Admin</p>
 <h1>Connections</h1>
-<p>The office password, Stripe, and server email are saved here. The next payment or email uses the new value. Nothing on this page needs a restart, and a key is not shown again after you save it.</p>
+<p>The office password, Stripe, server email, and ntfy topic are saved here. The next payment, email, or request uses the new value. Nothing on this page needs a restart, and a key or topic is not shown again after you save it.</p>
 <form class="stack" method="post" action="/office/admin">
   <section class="form-card">
     <h2>Office password</h2>
@@ -37,6 +37,13 @@
     {% if status.resend == 'saved' %}<label class="check"><input type="checkbox" name="clear_resend" value="yes"><span>Remove the saved Resend key</span></label>{% endif %}
     <p class="fine">{{ saved_line(status.resend_from, "From address", "") }}</p>
     <label class="field"><span>From address Resend has verified</span><input name="resend_from" type="email" autocomplete="off" maxlength="200" value="{{ status.from_address }}"></label>
+  </section>
+  <section class="form-card">
+    <h2>Request alerts</h2>
+    <p class="fine">When someone sends the contact form, the site posts a note to this ntfy topic on ntfy.sh. Subscribe to the topic in the ntfy app. A failed alert does not drop the request.</p>
+    <p class="fine">{{ saved_line(status.ntfy, "ntfy topic", status.ntfy_tail) }}</p>
+    <label class="field"><span>ntfy topic</span><input name="ntfy_topic" type="password" autocomplete="off" maxlength="64" spellcheck="false"></label>
+    {% if status.ntfy == 'saved' %}<label class="check"><input type="checkbox" name="clear_ntfy" value="yes"><span>Remove the saved ntfy topic</span></label>{% endif %}
   </section>
   <button class="button" type="submit">Save connections</button>
 </form>

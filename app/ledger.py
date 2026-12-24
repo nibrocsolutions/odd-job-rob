@@ -10,9 +10,11 @@ from app.db import stamp
 from app.money import MAX_CHECKOUT_CENTS, MIN_CHECKOUT_CENTS, compute_totals, format_money, line_amount_cents
 from app.textutil import (
     CATEGORIES,
+    CATEGORY_LABELS,
     LINE_KINDS,
     PRIORITIES,
     STATUSES,
+    acceptable_ntfy_topic,
     acceptable_password,
     acceptable_resend,
     acceptable_webhook,
@@ -623,6 +625,7 @@ def connection_status(conn):
     webhook_source, webhook = source("STRIPE_WEBHOOK_SECRET")
     resend_source, resend = source("RESEND_API_KEY")
     from_source, from_address = source("RESEND_FROM")
+    ntfy_source, ntfy_topic = source("NTFY_TOPIC")
     mode = stripe_mode(stripe_key)
     return {
         "password": password_source,
@@ -635,6 +638,8 @@ def connection_status(conn):
         "resend_tail": secret_tail(resend) if acceptable_resend(resend) else "",
         "resend_from": from_source,
         "from_address": from_address if safe_email(from_address) else "",
+        "ntfy": ntfy_source,
+        "ntfy_tail": secret_tail(ntfy_topic) if acceptable_ntfy_topic(ntfy_topic) else "",
     }
 
 
@@ -666,6 +671,7 @@ def save_connections(conn, fields) -> str:
     webhook = (fields.get("stripe_webhook_secret") or "").strip()
     resend = (fields.get("resend_api_key") or "").strip()
     from_address = (fields.get("resend_from") or "").strip()
+    ntfy_topic = (fields.get("ntfy_topic") or "").strip()
     if fields.get("clear_password") and password:
         return "invalid"
     if fields.get("clear_stripe") and stripe_key:
@@ -673,6 +679,8 @@ def save_connections(conn, fields) -> str:
     if fields.get("clear_webhook") and webhook:
         return "invalid"
     if fields.get("clear_resend") and resend:
+        return "invalid"
+    if fields.get("clear_ntfy") and ntfy_topic:
         return "invalid"
     if password or confirm:
         if password != confirm:
@@ -686,6 +694,8 @@ def save_connections(conn, fields) -> str:
     if resend and not acceptable_resend(resend):
         return "invalid"
     if from_address and not safe_email(from_address):
+        return "invalid"
+    if ntfy_topic and not acceptable_ntfy_topic(ntfy_topic):
         return "invalid"
     current = connection_status(conn)["from_address"]
     if password:
@@ -709,6 +719,10 @@ def save_connections(conn, fields) -> str:
             put_secret(conn, "RESEND_FROM", from_address)
         else:
             conn.execute("delete from app_secrets where name = 'RESEND_FROM'")
+    if ntfy_topic:
+        put_secret(conn, "NTFY_TOPIC", ntfy_topic)
+    elif fields.get("clear_ntfy"):
+        conn.execute("delete from app_secrets where name = 'NTFY_TOPIC'")
     return "ok"
 
 
@@ -747,6 +761,34 @@ def stripe_client(conn):
 
 def mail_ready(conn) -> bool:
     return acceptable_resend(secret_value(conn, "RESEND_API_KEY")) and bool(safe_email(secret_value(conn, "RESEND_FROM")))
+
+
+def notify_request(conn, name, phone, email, category, message, address, number) -> bool:
+    topic = secret_value(conn, "NTFY_TOPIC")
+    if not acceptable_ntfy_topic(topic):
+        return False
+    import urllib.request
+    from urllib.parse import quote
+
+    lines = [number, name, CATEGORY_LABELS.get(category, category)]
+    if phone:
+        lines.append(f"Phone: {phone}")
+    if email:
+        lines.append(f"Email: {email}")
+    if address:
+        lines.append(f"Where: {address}")
+    lines.append(message)
+    body = "\n".join(lines).encode()[:3500]
+    request = urllib.request.Request(
+        f"https://ntfy.sh/{quote(topic, safe='')}",
+        data=body,
+        headers={"Title": "New request", "Content-Type": "text/plain; charset=utf-8"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=10) as response:
+            return 200 <= response.status < 300
+    except Exception:
+        return False
 
 
 def send_email(conn, to: str, subject: str, text: str) -> bool:
