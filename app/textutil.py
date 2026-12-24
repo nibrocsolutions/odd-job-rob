@@ -243,6 +243,10 @@ def acceptable_resend(value: str) -> bool:
     return bool(re.fullmatch(r"re_[A-Za-z0-9_]{5,}", value or "")) and len(value) <= 200
 
 
+def acceptable_ntfy_topic(value: str) -> bool:
+    return bool(re.fullmatch(r"[-_A-Za-z0-9]{1,64}", value or ""))
+
+
 def secret_tail(value: str) -> str:
     return value[-4:] if len(value) >= 16 else ""
 

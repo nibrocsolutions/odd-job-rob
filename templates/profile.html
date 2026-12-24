@@ -28,6 +28,6 @@
 <details class="editor">
   <summary>Payments setup</summary>
   <p>Cards: {% if stripe_mode == 'test' %}Stripe test mode{% elif stripe_mode == 'live' %}Stripe live{% else %}not connected{% endif %}. Server email: {{ "connected" if email_ready else "not connected" }}.</p>
-  <p>The office password, Stripe, and server email are saved on <a href="/office/admin">Admin</a>. A change there is used on the next payment. Cash, check, and the Mail app work without those accounts.</p>
+  <p>The office password, Stripe, server email, and ntfy topic are saved on <a href="/office/admin">Admin</a>. A change there is used on the next payment or request. Cash, check, and the Mail app work without those accounts.</p>
 </details>
 {% endblock %}

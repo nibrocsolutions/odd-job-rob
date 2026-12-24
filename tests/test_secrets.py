@@ -1,6 +1,7 @@
 import unittest
 
 from app.textutil import (
+    acceptable_ntfy_topic,
     acceptable_password,
     acceptable_resend,
     acceptable_webhook,
@@ -26,6 +27,10 @@ class SecretTests(unittest.TestCase):
         self.assertFalse(acceptable_resend("re_"))
         self.assertEqual(safe_email("jobs@example.com"), "jobs@example.com")
         self.assertEqual(safe_email("not an email"), "")
+        self.assertTrue(acceptable_ntfy_topic("odd-job-rob_alerts"))
+        self.assertFalse(acceptable_ntfy_topic("bad topic"))
+        self.assertFalse(acceptable_ntfy_topic("https://ntfy.sh/topic"))
+        self.assertFalse(acceptable_ntfy_topic(""))
 
     def test_office_password_is_stored_as_a_hash(self):
         self.assertFalse(acceptable_password("short"))

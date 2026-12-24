@@ -166,6 +166,10 @@ async def contact_post(request: Request):
         job_id = ledger.create_job(conn, customer_id, message[:140], category, message, address, "inquiry", "normal", None, "", "contact")
         if not job_id:
             return go("/contact", "invalid")
+        row = conn.execute("select number from jobs where id = ?", (job_id,)).fetchone()
+        number = row["number"] if row else ""
+    with db() as conn:
+        ledger.notify_request(conn, name, phone, email, category, message, address, number)
     return go("/contact", "contact-sent")
 
 
@@ -598,6 +602,8 @@ async def admin_post(request: Request):
         "resend_api_key": form.get("resend_api_key"),
         "clear_resend": form.get("clear_resend") == "yes",
         "resend_from": form.get("resend_from"),
+        "ntfy_topic": form.get("ntfy_topic"),
+        "clear_ntfy": form.get("clear_ntfy") == "yes",
     }
     with db() as conn:
         result = ledger.save_connections(conn, fields)

@@ -38,11 +38,20 @@ Jobs, customers, and the values saved on Admin stay in the `shop-data` volume. O
 
 The first visit to the office sign-in page sets the password. After that, the office asks for it, including from a phone.
 
+The password is stored as a hash, so the site cannot show the old password. If you can still open the office, set a new password on Admin. If you are locked out, remove the saved hash and then open `/office/login` to set a new one:
+
+```bash
+cd odd-job-rob
+docker compose exec web python -c 'import sqlite3; c=sqlite3.connect("/data/shop.sqlite"); c.execute("delete from app_secrets where name=?", ("ADMIN_PASSWORD",)); c.commit()'
+```
+
+If `ADMIN_PASSWORD` is set in the server environment, that value is still the password until you change or remove it there.
+
 Sample customers and jobs are marked Sample and can be removed from Today.
 
 ## Connections
 
-Admin, in the office, stores the office password, Stripe keys, and optional Resend email. A saved value is used on the next request, so the app does not need a restart. The page shows that a value is saved, not the value itself. The password is stored as a hash.
+Admin, in the office, stores the office password, Stripe keys, optional Resend email, and the ntfy topic. A saved value is used on the next request, so the app does not need a restart. The page shows that a value is saved, not the value itself. The password is stored as a hash.
 
 The same names can still be set in the server environment. A value saved on Admin replaces the environment value until it is removed.
 
@@ -53,6 +62,7 @@ The same names can still be set in the server environment. A value saved on Admi
 | `STRIPE_WEBHOOK_SECRET` | Signing secret for `/stripe/webhook`. |
 | `RESEND_API_KEY` | Optional. Sends a pay link from the server. |
 | `RESEND_FROM` | Optional. A sender address Resend has verified. |
+| `NTFY_TOPIC` | Optional. ntfy.sh topic that gets a note when someone sends the contact form. |
 
 Webhook events: `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.expired`, `checkout.session.async_payment_failed`.
 
